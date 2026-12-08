@@ -1,12 +1,15 @@
 "use client";
 
 import Script from "next/script";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const CONSENT_KEY = "imani-analytics-consent";
 const TRACKER_URL = "https://customer-success-dashboard-mu.vercel.app/analytics.js";
 
 export default function AnalyticsConsent() {
+  const pathname = usePathname();
+  const isAdminPage = pathname === "/admin" || pathname.startsWith("/admin/");
   const [consent, setConsent] = useState<"pending" | "accepted" | "declined">("pending");
 
   useEffect(() => {
@@ -22,11 +25,13 @@ export default function AnalyticsConsent() {
     try {
       window.localStorage.setItem(CONSENT_KEY, value);
     } catch {
-      // If the browser cannot save a choice, do not start analytics tracking.
       value = "declined";
     }
     setConsent(value);
   }
+
+  // Admin pages are private management screens, not customer-facing shopping pages.
+  if (isAdminPage) return null;
 
   return (
     <>
